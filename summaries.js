@@ -28,6 +28,29 @@ export function deriveCohorts(records, state) {
   return { reference, selected, periodReference, periodSelected };
 }
 
+export function summarizeContributors(records) {
+  const artists = new Map();
+  const techniques = new Map();
+  const links = new Map();
+
+  for (const { artistCode, artist, techniqueCode, technique } of records) {
+    const artistEntry = artists.get(artistCode) ?? { code: artistCode, label: artist, count: 0 };
+    artistEntry.count += 1;
+    artists.set(artistCode, artistEntry);
+
+    const techniqueEntry = techniques.get(techniqueCode) ?? { code: techniqueCode, label: technique, count: 0 };
+    techniqueEntry.count += 1;
+    techniques.set(techniqueCode, techniqueEntry);
+
+    const key = `${artistCode}/${techniqueCode}`;
+    const link = links.get(key) ?? { key, artistCode, techniqueCode, count: 0 };
+    link.count += 1;
+    links.set(key, link);
+  }
+
+  return { artists, techniques, links };
+}
+
 function quantileSorted(values, probability) {
   if (!values.length) return null;
   const index = (values.length - 1) * probability;

@@ -1,6 +1,6 @@
 """Prepare The Art of Value's dashboard records.
 
-From the project directory: python3 prepare_data.py (requires openpyxl).
+From the project directory: python3 prepare_data.py (requires openpyxl and Unidecode).
 Writes data/records.json and data/records.sample.json. Each id identifies a data
 row in the published CSV, including repeats. sourceRow counts the header as row 1.
 Compare duplicateOf with null to retain just the first copy of each exact row.
@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile
+
+from artist_matching import ArtistCatalogue
 
 ROOT = Path(__file__).resolve().parent
 COLUMNS = ("ARTIST", "TECHNIQUE", "SIGNATURE", "CONDITION", "TOTAL DIMENSIONS",
@@ -112,23 +114,27 @@ def read_workbook(path):
 
     workbook = load_workbook(path, read_only=True, data_only=True)
     index = defaultdict(set)
+    artist_catalogue = ArtistCatalogue()
     try:
         rows = iter(workbook["Sheet1"].values)
         header = next(rows)
-        fields = ("PRICE", "TOTAL DIMENSIONS", "YEAR", "PERIOD", "TECHNIQUE", "ARTIST")
+        fields = ("PRICE", "TOTAL DIMENSIONS", "YEAR", "PERIOD", "TECHNIQUE", "ARTIST",
+                  "OBJECT", "AUCTION DATE", "DESCRIPTION", "SIGNATURE", "CONDITION")
         positions = [header.index(field) for field in fields]
         for values in rows:
             row = dict(zip(fields, (values[i] for i in positions)))
             try:
                 price = float(str(row["PRICE"]).replace(",", ""))
             except ValueError:
+                artist_catalogue.add(row, None)
                 continue
             area = area_cm2(row["TOTAL DIMENSIONS"])
             if area is not None:
                 index[price, area].add(catalogue_entry(row))
+            artist_catalogue.add(row, price)
     finally:
         workbook.close()
-    return index
+    return index, artist_catalogue
 
 
 def read_records(path):
@@ -140,11 +146,13 @@ def read_records(path):
         for number, row in enumerate(reader, 2):
             try:
                 values = tuple(float(row[c]) for c in COLUMNS)
-                artist, technique, _, _, area, year, color, entropy, price = values
+                artist, technique, signature, condition, area, year, color, entropy, price = values
                 if None in row or not all(map(math.isfinite, values)) or not artist.is_integer():
                     raise ValueError("expected a finite numeric row with an integer artist code")
                 if technique not in TECHNIQUES or price <= 0:
                     raise ValueError("unexpected technique code or nonpositive EUR price")
+                if signature not in range(3) or condition not in range(3):
+                    raise ValueError("unexpected signature or condition code")
                 year_value = decoded_year(year)
             except (TypeError, ValueError) as error:
                 raise ValueError(f"{path}, row {number}: {error}") from error
@@ -153,7 +161,8 @@ def read_records(path):
                                 techniqueCode=technique, technique=TECHNIQUES[technique],
                                 colorfulness=color, svdEntropy=entropy, priceEur=price,
                                 yearScaled=year, duplicateOf=first_ids.get(values),
-                                _key=(price, decoded_area(area)), _year=year_value))
+                                _key=(price, decoded_area(area)), _year=year_value,
+                                _signature=int(signature), _condition=int(condition)))
             first_ids.setdefault(values, record_id)
     if not records:
         raise ValueError(f"{path}: no records")
@@ -259,7 +268,15 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=ROOT / "data")
     args = parser.parse_args()
     records = read_records(args.csv)
-    enrich(records, read_workbook(args.workbook))
+    catalogue, artist_catalogue = read_workbook(args.workbook)
+    display_names = artist_catalogue.match(records)
+    enrich(records, catalogue)
+    for row in records:
+        row.pop("_signature")
+        row.pop("_condition")
+        code = row["artistCode"]
+        if row["artist"] == f"Artist {code}" and code in display_names:
+            row["artist"] = display_names[code]
     brush = [r for r in records if 100 <= r["colorfulness"] <= 125 and 6 <= r["svdEntropy"] <= 6.5]
     for label, rows in [("All", records), ("Proposal brush", brush)]:
         print(f"{label}: {summarize(rows)}")
@@ -283,9 +300,9 @@ if __name__ == "__main__":
     try:
         main()
     except ModuleNotFoundError as error:
-        if error.name != "openpyxl":
+        if error.name not in {"openpyxl", "unidecode"}:
             raise
-        sys.exit("The workbook reader requires openpyxl. Install it with: python3 -m pip install openpyxl")
+        sys.exit("Install the data preparation dependencies with: python3 -m pip install openpyxl Unidecode")
     except BadZipFile:
         sys.exit("Invalid source workbook. If this checkout contains a Git LFS pointer, run git lfs pull.")
     except (OSError, ValueError) as error:

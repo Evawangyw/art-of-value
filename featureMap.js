@@ -14,6 +14,7 @@ export function createFeatureMap(container, records, onBrush) {
   const selectedColor = theme.getPropertyValue("--chart-selected").trim();
   const positions = new Map();
   let bounds = null;
+  let reference = records;
   let selected = records;
 
   const contextCanvas = container.querySelector(".feature-points--context");
@@ -46,16 +47,21 @@ export function createFeatureMap(container, records, onBrush) {
   });
   const brushLayer = svg.append("g").attr("class", "feature-brush");
 
-  function drawPoints(layer, points, color, opacity) {
+  function drawPoints(layer, points, color, opacity, radius) {
     layer.fillStyle = color;
     layer.globalAlpha = opacity;
     for (const record of points) {
       const [px, py] = positions.get(record.id);
       layer.beginPath();
-      layer.arc(px, py, 2, 0, 2 * Math.PI);
+      layer.arc(px, py, radius, 0, 2 * Math.PI);
       layer.fill();
     }
     layer.globalAlpha = 1;
+  }
+
+  function drawContext() {
+    contextLayer.clearRect(0, 0, container.clientWidth, container.clientHeight);
+    drawPoints(contextLayer, reference, contextColor, 0.26, 2);
   }
 
   function moveBrush() {
@@ -73,7 +79,7 @@ export function createFeatureMap(container, records, onBrush) {
     const isFiltered = bounds !== null || selected.length !== records.length;
     container.classList.toggle("is-filtered", isFiltered);
     selectedLayer.clearRect(0, 0, container.clientWidth, container.clientHeight);
-    if (isFiltered) drawPoints(selectedLayer, selected, selectedColor, 0.62);
+    if (isFiltered) drawPoints(selectedLayer, selected, selectedColor, 0.78, 2.6);
   }
 
   function resize() {
@@ -110,7 +116,7 @@ export function createFeatureMap(container, records, onBrush) {
       positions.set(record.id, [x(record.colorfulness), y(record.svdEntropy)]);
     }
 
-    drawPoints(contextLayer, records, contextColor, 0.26);
+    drawContext();
     brush.extent([[margin.left, margin.top], [right, bottom]]);
     brushLayer.call(brush).call(brush.move, null);
     moveBrush();
@@ -122,10 +128,14 @@ export function createFeatureMap(container, records, onBrush) {
 
   return {
     limits,
-    render(nextBounds, nextSelected) {
+    render(nextBounds, { reference: nextReference, selected: nextSelected }) {
+      const contextChanged = reference.length !== nextReference.length
+        || reference.some((record, index) => record !== nextReference[index]);
       bounds = nextBounds;
+      reference = nextReference;
       selected = nextSelected;
       if (!positions.size) return;
+      if (contextChanged) drawContext();
       moveBrush();
       highlight();
     },

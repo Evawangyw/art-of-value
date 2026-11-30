@@ -499,3 +499,233 @@ a {
   border-block-start: 1px solid var(--rule);
   font-size: 0.82rem;
 }
+
+/* Artist–technique network */
+.view--contributors {
+  grid-column: 1 / -1;
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--section-gap);
+}
+
+.contributor-field {
+  display: grid;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  color: var(--muted-ink);
+  font-size: 0.875rem;
+}
+
+.contributor-controls select {
+  inline-size: 17rem;
+}
+
+.contributor-controls button {
+  align-self: end;
+}
+
+.network-region,
+.network-coverage {
+  margin: 0.25rem 0 0;
+  color: var(--muted-ink);
+  font-size: 0.875rem;
+}
+
+.network-region {
+  margin-block-start: 0.85rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.contributor-figure {
+  --network-columns: minmax(0, 1fr) minmax(3rem, 1.35fr) minmax(0, 1fr);
+  --network-row-height: 2rem;
+  margin: 0.75rem 0 0;
+  padding: clamp(0.55rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.network-headings,
+.network-plot {
+  display: grid;
+  grid-template-columns: var(--network-columns);
+}
+
+.network-headings {
+  margin-block-end: 0.35rem;
+  color: var(--muted-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.network-headings span:last-child {
+  grid-column: 3;
+  padding-inline-start: 1rem;
+}
+
+.network-nodes {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  align-self: start;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.network-artists {
+  block-size: calc(var(--network-rows, 20) * var(--network-row-height));
+}
+
+.network-techniques {
+  block-size: calc(var(--network-featured-rows, 20) * var(--network-row-height));
+}
+
+.network-edges {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.network-edges svg {
+  position: absolute;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.network-link {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.network-context-links .network-link {
+  opacity: 0.2;
+  pointer-events: stroke;
+}
+
+.network-cohort-links .network-link {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.network-edges .network-link.is-muted {
+  opacity: 0.07;
+}
+
+.network-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: var(--ink);
+  font: 0.875rem var(--font-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.network-artists .network-node {
+  padding-inline-end: 1rem;
+}
+
+.network-techniques .network-node {
+  padding-inline-start: 1rem;
+}
+
+.network-node:hover,
+.network-node:focus-visible,
+.network-node[aria-pressed="true"] {
+  z-index: 2;
+  background: var(--accent-wash);
+}
+
+.network-node[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.network-node-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.network-node-count {
+  flex: none;
+  color: var(--muted-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.network-node.is-empty .network-node-name {
+  color: var(--muted-ink);
+}
+
+.network-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset-block-start: 50%;
+  pointer-events: none;
+}
+
+.network-artists .network-marker {
+  inset-inline-end: -1px;
+  inline-size: var(--context-size);
+  block-size: var(--context-size);
+  transform: translate(50%, -50%);
+  border-radius: 50%;
+  outline: 1px solid var(--chart-mark);
+  outline-offset: -1px;
+  background: var(--panel);
+}
+
+.network-artists .network-marker-cohort {
+  inline-size: var(--cohort-size);
+  block-size: var(--cohort-size);
+  border-radius: 50%;
+  background: var(--chart-selected);
+}
+
+.network-techniques .network-marker {
+  inset-inline-start: -1px;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid var(--chart-mark);
+  background: var(--node-color);
+}
+
+.network-techniques .is-empty .network-marker {
+  background: var(--panel);
+}
+
+.contributor-figure figcaption {
+  padding-block-start: 0.7rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.contributor-figure figcaption p {
+  margin: 0;
+}
+
+@media (max-width: 37rem) {
+  .contributor-figure {
+    --network-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
+  }
+
+  .network-node {
+    gap: 0.25rem;
+    padding-inline: 0.1rem;
+    font-size: 0.8125rem;
+  }
+}

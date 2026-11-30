@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Art of Value | Select image features</title>
+  <title>The Art of Value | Explore print auctions</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./vendor/d3.v7.9.0.min.js" defer></script>
   <script type="module" src="./main.js"></script>
@@ -41,7 +41,7 @@
           <figcaption class="feature-caption">
             <p id="feature-instructions">Each dot is an auction record. Drag a rectangle or enter exact bounds to select a cohort.</p>
             <ul class="feature-legend" aria-label="Chart legend">
-              <li><span class="legend-mark"></span><span id="context-label">All records</span></li>
+              <li id="context-legend"><span class="legend-mark"></span><span id="context-label">All records</span></li>
               <li id="selected-legend" hidden><span class="legend-mark legend-mark--selected"></span>Selected records</li>
             </ul>
           </figcaption>
@@ -69,6 +69,7 @@
         <div class="cohort-heading">
           <h2 id="cohort-title">Cohort summary</h2>
           <p id="cohort-context"></p>
+          <p id="cohort-contributors" hidden></p>
         </div>
 
         <dl class="cohort-counts">
@@ -91,7 +92,7 @@
           <ul id="technique-list" aria-labelledby="techniques-title"></ul>
         </div>
 
-        <p class="empty-message" id="empty-cohort" hidden>No records match this selection. Widen or clear the region to explore more records.</p>
+        <p class="empty-message" id="empty-cohort" hidden>No records match this selection. Widen the region or clear a filter to explore more records.</p>
         <p class="visually-hidden" id="cohort-announcement" role="status"></p>
       </aside>
 
@@ -99,6 +100,45 @@
         <label><input id="include-repeats" type="checkbox" checked> Include exact repeat rows</label>
         <button id="reset-dashboard" type="button" disabled>Reset all</button>
       </div>
+
+      <section class="view view--contributors" id="contributors" aria-labelledby="contributors-title">
+        <div class="view-heading">
+          <h2 id="contributors-title">Discover contributors</h2>
+          <p>Who made these prints, and which techniques did they use?</p>
+        </div>
+
+        <div class="controls contributor-controls">
+          <div class="contributor-field">
+            <label for="artist-filter">Artist</label>
+            <select id="artist-filter"><option value="">All artists</option></select>
+          </div>
+          <div class="contributor-field">
+            <label for="technique-filter">Technique</label>
+            <select id="technique-filter"><option value="">All techniques</option></select>
+          </div>
+          <button id="clear-contributors" type="button" disabled>Clear contributor filters</button>
+        </div>
+
+        <p class="network-region" id="network-region"></p>
+        <p class="network-coverage" id="network-coverage"></p>
+
+        <figure class="contributor-figure" aria-describedby="contributor-caption network-coverage">
+          <div class="network-headings" aria-hidden="true">
+            <span>Artists</span><span>Techniques</span>
+          </div>
+          <div class="network-plot">
+            <ul class="network-nodes network-artists" aria-label="Artists in the network"></ul>
+            <div class="network-edges">
+              <svg role="img" aria-label="Artist–technique links weighted by auction record count" preserveAspectRatio="none"></svg>
+            </div>
+            <ul class="network-nodes network-techniques" aria-label="Printmaking techniques"></ul>
+          </div>
+          <figcaption class="view-caption" id="contributor-caption">
+            <p>Circle area and link width show record counts. Pale marks show records eligible before brushing. Highlighted marks and node labels show the current cohort. Select a node to filter both views and keep the feature region.</p>
+          </figcaption>
+        </figure>
+      </section>
+
     </div>
 
     <footer class="catalogue-footer">

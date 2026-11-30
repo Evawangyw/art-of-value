@@ -1,6 +1,7 @@
 import { createFeatureMap } from "./featureMap.js";
+import { createContributorNetwork } from "./network.js";
 import { createDashboardState } from "./state.js";
-import { deriveCohorts, summarizeCohort } from "./summaries.js";
+import { deriveCohorts, summarizeCohort, summarizeContributors } from "./summaries.js";
 
 const exampleRegion = { colorMin: 100, colorMax: 125, entropyMin: 6, entropyMax: 6.5 };
 const number = new Intl.NumberFormat("en");
@@ -13,14 +14,16 @@ const euros = new Intl.NumberFormat("en", {
 
 const byId = id => document.getElementById(id);
 
-function renderSummary(summary, bounds, referenceCount) {
+function formatRegion(bounds) {
+  if (!bounds) return "Full feature range";
+  return `Colorfulness ${featureNumber.format(bounds.colorMin)}–${featureNumber.format(bounds.colorMax)} · SVD entropy ${featureNumber.format(bounds.entropyMin)}–${featureNumber.format(bounds.entropyMax)}`;
+}
+
+function renderSummary(summary, region, referenceCount) {
   const { count, artistCount, techniqueCount, median, p10, p90, techniques } = summary;
-  const context = bounds
-    ? `Colorfulness ${featureNumber.format(bounds.colorMin)}–${featureNumber.format(bounds.colorMax)} · SVD entropy ${featureNumber.format(bounds.entropyMin)}–${featureNumber.format(bounds.entropyMax)}`
-    : "Full feature range";
   const medianLabel = median === null ? "—" : euros.format(median);
   const rangeLabel = p10 === null ? "—" : `${euros.format(p10)}–${euros.format(p90)}`;
-  byId("cohort-context").textContent = context;
+  byId("cohort-context").textContent = region;
   byId("record-count").textContent = number.format(count);
   byId("artist-count").textContent = number.format(artistCount);
   byId("technique-count").textContent = number.format(techniqueCount);
@@ -65,6 +68,8 @@ function mountDashboard(records) {
   dashboard.hidden = false;
   const featureMap = createFeatureMap(byId("feature-map"), records,
     featureBounds => store.set({ featureBounds }));
+  const contributorTotals = summarizeContributors(records);
+  const renderContributorNetwork = createContributorNetwork(byId("contributors"), contributorTotals, store.set);
   const { color, entropy } = featureMap.limits;
   const fullRange = {
     colorMin: color[0], colorMax: color[1], entropyMin: entropy[0], entropyMax: entropy[1],
@@ -101,7 +106,17 @@ function mountDashboard(records) {
   function render(state) {
     const { featureBounds, artistCode, techniqueCode, period } = state;
     const cohorts = deriveCohorts(records, state);
-    featureMap.render(featureBounds, cohorts.selected);
+    featureMap.render(featureBounds, cohorts);
+    renderContributorNetwork(state, cohorts);
+    const region = formatRegion(featureBounds);
+    byId("network-region").textContent = region;
+    const contributors = [
+      contributorTotals.artists.get(artistCode)?.label,
+      contributorTotals.techniques.get(techniqueCode)?.label,
+    ].filter(Boolean);
+    const contributorLabel = byId("cohort-contributors");
+    contributorLabel.textContent = contributors.join(" · ");
+    contributorLabel.hidden = contributors.length === 0;
 
     for (const [key, field] of Object.entries(fields)) {
       field.setCustomValidity("");
@@ -113,9 +128,11 @@ function mountDashboard(records) {
       && techniqueCode === null && period === null && state.includeRepeats;
 
     const isFiltered = featureBounds !== null || cohorts.selected.length !== records.length;
-    byId("context-label").textContent = isFiltered ? "Full dataset context" : "All records";
+    const hasContext = !isFiltered || cohorts.reference.length > cohorts.selected.length;
+    byId("context-legend").hidden = !hasContext;
+    byId("context-label").textContent = isFiltered ? "Eligible records before brushing" : "All records";
     byId("selected-legend").hidden = !isFiltered;
-    const announcement = renderSummary(summarizeCohort(cohorts.selected), featureBounds, cohorts.reference.length);
+    const announcement = renderSummary(summarizeCohort(cohorts.selected), region, cohorts.reference.length);
     clearTimeout(announcementTimer);
     announcementTimer = setTimeout(() => {
       byId("cohort-announcement").textContent = announcement;
