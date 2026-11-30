@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Art of Value | Select image features</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/d3.v7.9.0.min.js" defer></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main class="catalogue">
+    <header class="catalogue-header">
+      <div>
+        <p class="catalogue-name">The Art of Value</p>
+        <h1>What do visually similar prints sell for?</h1>
+        <p>Explore how recorded print-auction prices vary across image-feature profiles.</p>
+      </div>
+    </header>
+
+    <p id="load-status" role="status">Loading the auction records…</p>
+
+    <div class="views-grid" id="dashboard" hidden>
+      <section class="view view--features" aria-labelledby="feature-title">
+        <div class="view-heading">
+          <h2 id="feature-title">Select image features</h2>
+          <p>Which records match the characteristics I want to explore?</p>
+        </div>
+
+        <div class="controls feature-actions">
+          <button id="example-region" type="button">Try example region</button>
+          <button id="clear-region" type="button" disabled>Clear region</button>
+        </div>
+
+        <figure class="feature-figure">
+          <div id="feature-map" class="chart feature-chart">
+            <canvas class="feature-points feature-points--context" aria-hidden="true"></canvas>
+            <canvas class="feature-points feature-points--selected" aria-hidden="true"></canvas>
+            <svg role="img" aria-label="Auction records by colorfulness score and SVD entropy" aria-describedby="feature-instructions"></svg>
+          </div>
+          <figcaption class="feature-caption">
+            <p id="feature-instructions">Each dot is an auction record. Drag a rectangle or enter exact bounds to select a cohort.</p>
+            <ul class="feature-legend" aria-label="Chart legend">
+              <li><span class="legend-mark"></span><span id="context-label">All records</span></li>
+              <li id="selected-legend" hidden><span class="legend-mark legend-mark--selected"></span>Selected records</li>
+            </ul>
+          </figcaption>
+        </figure>
+
+        <details class="feature-options">
+          <summary>Enter exact bounds</summary>
+          <form id="feature-bounds">
+            <fieldset>
+              <legend>Colorfulness score</legend>
+              <label>Minimum <input name="colorMin" type="number" step="any" required></label>
+              <label>Maximum <input name="colorMax" type="number" step="any" required></label>
+            </fieldset>
+            <fieldset>
+              <legend>SVD entropy</legend>
+              <label>Minimum <input name="entropyMin" type="number" step="any" required></label>
+              <label>Maximum <input name="entropyMax" type="number" step="any" required></label>
+            </fieldset>
+            <div class="controls"><button type="submit">Apply region</button></div>
+          </form>
+        </details>
+      </section>
+
+      <aside class="view cohort-panel" aria-labelledby="cohort-title">
+        <div class="cohort-heading">
+          <h2 id="cohort-title">Cohort summary</h2>
+          <p id="cohort-context"></p>
+        </div>
+
+        <dl class="cohort-counts">
+          <div><dt>Records</dt><dd id="record-count"></dd></div>
+          <div><dt>Artists</dt><dd id="artist-count"></dd></div>
+          <div><dt>Techniques</dt><dd id="technique-count"></dd></div>
+        </dl>
+
+        <dl class="cohort-prices">
+          <div><dt>Median sale price</dt><dd id="median-price"></dd></div>
+          <div>
+            <dt>Middle 80% of prices</dt>
+            <dd id="price-range"></dd>
+          </div>
+        </dl>
+        <p class="cohort-note" id="price-note">Recorded prices in EUR · 10th to 90th percentile</p>
+
+        <div class="cohort-techniques" id="cohort-techniques">
+          <h3 id="techniques-title">Most common techniques</h3>
+          <ul id="technique-list" aria-labelledby="techniques-title"></ul>
+        </div>
+
+        <p class="empty-message" id="empty-cohort" hidden>No records match this selection. Widen or clear the region to explore more records.</p>
+        <p class="visually-hidden" id="cohort-announcement" role="status"></p>
+      </aside>
+
+      <div class="controls dataset-controls" aria-label="Dashboard controls">
+        <label><input id="include-repeats" type="checkbox" checked> Include exact repeat rows</label>
+        <button id="reset-dashboard" type="button" disabled>Reset all</button>
+      </div>
+    </div>
+
+    <footer class="catalogue-footer">
+      <a href="https://repod.icm.edu.pl/dataset.xhtml?persistentId=doi:10.18150/AEQF8C">Data source · Art auction result of prints</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -2,6 +2,23 @@
 
 Information Visualization final project exploring print-auction records through colorfulness, SVD entropy, artists, printmaking techniques, creation periods, and recorded sale prices.
 
+## Run locally
+
+From the project directory, start a static server and open [http://localhost:8000](http://localhost:8000).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+View 1 reads the full `data/records.json` dataset. Drag a rectangle on the chart or use **Enter exact bounds**. **Try example region** applies the proposal's colorfulness range of 100–125 and SVD entropy range of 6–6.5. With exact repeats included, it selects 485 records across 129 artists and 7 techniques, with a €95 median and a 10th–90th percentile range of €27.20–€400. Exact repeats are included by default and can be toggled.
+
+### Connect the remaining views
+
+- `main.js` derives one cohort snapshot after each `state.js` update. Mount the other views there and render from the same state and cohort snapshot.
+- `featureBounds` stores inclusive colorfulness and SVD entropy limits. Update categories using `store.set({ artistCode, techniqueCode, period })` with the keys being changed. A period is a numeric creation decade, `"unknown"`, or `null` for every period. Clear region updates only `featureBounds`. Reset all restores the initial dashboard state.
+- `summaries.js` supplies `selected` with the feature brush and category filters, and `reference` with the same category filters. `periodSelected` and `periodReference` retain all periods for the creation-period chart.
+- D3 v7.9.0 is vendored with its license, and dashboard styling lives in `style.css`.
+
 ## Dataset
 
 - `dataset/auction_results_color_svd.csv`: processed auction records with colorfulness and SVD entropy features.
