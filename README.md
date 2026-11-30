@@ -7,7 +7,7 @@ Information Visualization final project exploring print-auction records through 
 From the project directory, start a static server and open [http://localhost:8000](http://localhost:8000).
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8000 --bind localhost
 ```
 
 View 1 reads the full `data/records.json` dataset. Drag a rectangle on the chart or use **Enter exact bounds**. **Try example region** applies the proposal's colorfulness range of 100–125 and SVD entropy range of 6–6.5. With exact repeats included, it selects 485 records across 129 artists and 7 techniques, with a €95 median and a 10th–90th percentile range of €27.20–€400. Exact repeats are included by default and can be toggled.
