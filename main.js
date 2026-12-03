@@ -1,3 +1,5 @@
+import { createPriceRanking } from "./priceRanking.js";
+import { mountGuide } from "./story.js";
 import { createFeatureMap } from "./featureMap.js";
 import { createContributorNetwork, byLabel } from "./network.js";
 import { createTreemap } from "./treemap.js";
@@ -81,6 +83,9 @@ function mountDashboard(records) {
   const renderTreemap = createTreemap(byId("composition"), periods, colors, store.set);
   const renderPrices = createPrices(byId("prices"), records, techniques, colors);
   const renderPriceTrend = createPriceTrend(byId("price-trend"), periods, store.set);
+  const renderArtistPrices = createPriceRanking(byId("artist-prices"), records, "artistCode", store.set, colors);
+  const renderTechniquePrices = createPriceRanking(byId("technique-prices"), records, "techniqueCode", store.set, colors);
+  mountGuide(store, exampleRegion);
   const { color, entropy } = featureMap.limits;
   const fullRange = {
     colorMin: color[0], colorMax: color[1], entropyMin: entropy[0], entropyMax: entropy[1],
@@ -150,6 +155,25 @@ function mountDashboard(records) {
       byId("cohort-announcement").textContent = announcement;
     }, 220);
 
+    byId("selection-strip").hidden = false;
+    byId("selection-count").textContent = `${number.format(cohorts.selected.length)} records`;
+    const chips = [
+      ["featureBounds", featureBounds ? region : null],
+      ["artistCode", contributorTotals.artists.get(artistCode)?.label],
+      ["techniqueCode", contributorTotals.techniques.get(techniqueCode)?.label],
+      ["period", period === null ? null : period === "unknown" ? "Unknown decade" : `${period}s`],
+      ["includeRepeats", state.includeRepeats ? null : "Exact repeats excluded"],
+    ].filter(([, label]) => label).map(([key, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${label} ×`;
+      button.setAttribute("aria-label", `Clear ${label}`);
+      button.addEventListener("click", () => store.set({ [key]: key === "includeRepeats" ? true : null }));
+      return button;
+    });
+    byId("selection-chips").replaceChildren(...chips);
+    renderArtistPrices(state);
+    renderTechniquePrices(state);
     renderTreemap(state, cohorts);
     renderPrices(cohorts);
     renderPriceTrend(state, cohorts);

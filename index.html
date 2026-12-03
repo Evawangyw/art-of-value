@@ -15,9 +15,10 @@
       <header class="story-hero" id="top">
         <a class="skip-story" href="#image-features">Skip to the Interactive Charts</a>
         <h1>The Art <em>of Value</em></h1>
+        <a class="scroll-cue" href="#wave-scene" aria-label="Scroll to the introduction">↓</a>
       </header>
 
-      <section class="story-scene story-scene--wave" aria-labelledby="wave-title">
+      <section class="story-scene story-scene--wave" id="wave-scene" aria-labelledby="wave-title">
         <div class="story-spread">
           <div class="story-copy">
             <h2 id="wave-title">What Do Visually Similar Prints Sell for?</h2>
@@ -48,18 +49,41 @@
       </section>
     </div>
 
+    <section class="feature-primer" aria-labelledby="primer-title">
+      <h2 id="primer-title">Reading the Image Features</h2>
+      <p>These illustrations explain the two axes. Explore measured auction records in the chart below.</p>
+      <div class="primer-grid">
+        <figure><div class="color-demo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><figcaption>Colorfulness runs from subdued color to a stronger, more varied palette.</figcaption></figure>
+        <figure><div class="structure-demo" aria-hidden="true"><span></span><span></span></div><figcaption>SVD entropy describes how image information is distributed across components. Repeated structure and varied structure can produce different scores.</figcaption></figure>
+      </div>
+    </section>
+
     <div class="catalogue">
     <nav class="exhibit-nav" aria-label="Jump to a view">
       <a href="#image-features">Image Features</a>
       <a href="#composition">Periods and Techniques</a>
       <a href="#prices">Price Ranges</a>
       <a href="#contributors">Contributors</a>
+      <a href="#artist-prices">Artist Prices</a>
+      <a href="#technique-prices">Technique Prices</a>
       <a href="#price-trend">Price by Decade</a>
     </nav>
+
+    <div class="selection-strip" id="selection-strip" aria-label="Current selection" hidden>
+      <strong id="selection-count"></strong><div id="selection-chips"></div>
+    </div>
 
     <p id="load-status" role="status">Loading the auction records…</p>
 
     <div class="views-grid" id="dashboard" hidden>
+      <section class="guided-features" aria-label="Explore image features">
+        <div class="guide-steps">
+          <article data-guide="all"><h2>Every Dot Is a Sale</h2><p>Begin with 22,110 auction records. Position describes each print’s image features.</p></article>
+          <article data-guide="example"><h2>Choose a Visual Profile</h2><p>The example region spans colorfulness 100–125 and SVD entropy 6–6.5. It selects 485 records from 129 artists.</p></article>
+          <article data-guide="price"><h2>Look Beyond the Median</h2><p>The example’s median is €95. Its middle 80% ranges from €27.20 to €400, showing how widely prices vary within one visual profile.</p></article>
+          <article data-guide="explore"><h2>Make Your Own Selection</h2><p>Drag a rectangle on the map or enter exact bounds. Follow your selection through the comparisons below.</p><button type="button" id="replay-guide">Replay the Example</button></article>
+        </div>
+        <div class="guided-chart">
       <section class="view view--features" id="image-features" aria-labelledby="feature-title">
         <div class="view-heading">
           <h2 id="feature-title">Select Image Features</h2>
@@ -135,6 +159,9 @@
         <p class="visually-hidden" id="cohort-announcement" role="status"></p>
       </aside>
 
+        </div>
+      </section>
+
       <div class="controls dataset-controls" aria-label="Dashboard controls">
         <label><input id="include-repeats" type="checkbox" checked> Include exact repeat rows</label>
         <button id="reset-dashboard" type="button" disabled>Reset all</button>
@@ -207,6 +234,24 @@
             <p>Circle area and link width show record counts. Pale marks show records eligible before brushing. Highlighted marks and node labels show the current cohort. Select a node to filter the dashboard and keep the feature region.</p>
           </figcaption>
         </figure>
+      </section>
+
+      <section class="view analysis-card ranking-view" id="artist-prices" aria-labelledby="artist-prices-title">
+        <div class="view-heading"><h2 id="artist-prices-title">Compare Prices by Artist</h2>
+          <p>Select a artist to follow its records throughout the dashboard.</p></div>
+        <p class="ranking-note chart-note"></p>
+        <p class="chart-note">Bars use a shared linear scale within this view. Filled bars show selected medians and outlined bars show reference medians. Values and priced counts read selected / reference. Peer groups remain visible.</p>
+        <p class="ranking-empty" hidden>No eligible prices match the other filters.</p>
+        <div class="ranking-list"></div>
+      </section>
+
+      <section class="view analysis-card ranking-view" id="technique-prices" aria-labelledby="technique-prices-title">
+        <div class="view-heading"><h2 id="technique-prices-title">Compare Prices by Technique</h2>
+          <p>Select a technique to follow its records throughout the dashboard.</p></div>
+        <p class="ranking-note chart-note"></p>
+        <p class="chart-note">Bars use a shared linear scale within this view. Filled bars show selected medians and outlined bars show reference medians. Values and priced counts read selected / reference. Peer groups remain visible.</p>
+        <p class="ranking-empty" hidden>No eligible prices match the other filters.</p>
+        <div class="ranking-list"></div>
       </section>
 
       <section class="view analysis-card" id="price-trend" aria-labelledby="trend-title">
