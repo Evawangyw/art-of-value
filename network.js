@@ -4,15 +4,14 @@ const d3 = window.d3;
 const artistLimit = 20;
 const number = new Intl.NumberFormat("en");
 const names = new Intl.Collator("en", { numeric: true });
-const byLabel = (a, b) => names.compare(a.label, b.label) || a.code - b.code;
+export const byLabel = (a, b) => names.compare(a.label, b.label) || a.code - b.code;
 
-export function createContributorNetwork(container, totals, setFilters) {
+export function createContributorNetwork(container, totals, setFilters, colors) {
   const rankedArtists = Array.from(totals.artists.values()).sort((a, b) =>
     b.count - a.count || byLabel(a, b));
   const featuredArtists = rankedArtists.slice(0, artistLimit);
   const featuredCodes = new Set(featuredArtists.map(artist => artist.code));
   const techniques = Array.from(totals.techniques.values()).sort(byLabel);
-  const colors = new Map(techniques.map(({ code }, index) => [code, d3.schemeTableau10[index]]));
   const recordCount = d3.sum(rankedArtists, artist => artist.count);
   const circleDiameter = d3.scaleSqrt()
     .domain([0, d3.max(rankedArtists, artist => artist.count)])

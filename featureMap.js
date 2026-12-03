@@ -10,8 +10,8 @@ export function createFeatureMap(container, records, onBrush) {
     .nice(6);
   const limits = { color: x.domain(), entropy: y.domain() };
   const theme = getComputedStyle(container);
-  const contextColor = theme.getPropertyValue("--chart-mark").trim();
-  const selectedColor = theme.getPropertyValue("--chart-selected").trim();
+  const contextColor = theme.getPropertyValue("--feature-context").trim();
+  const selectedColor = theme.getPropertyValue("--feature-selected").trim();
   const positions = new Map();
   let bounds = null;
   let reference = records;
@@ -61,7 +61,7 @@ export function createFeatureMap(container, records, onBrush) {
 
   function drawContext() {
     contextLayer.clearRect(0, 0, container.clientWidth, container.clientHeight);
-    drawPoints(contextLayer, reference, contextColor, 0.26, 2);
+    drawPoints(contextLayer, reference, contextColor, 0.3, 2);
   }
 
   function moveBrush() {
@@ -79,7 +79,7 @@ export function createFeatureMap(container, records, onBrush) {
     const isFiltered = bounds !== null || selected.length !== records.length;
     container.classList.toggle("is-filtered", isFiltered);
     selectedLayer.clearRect(0, 0, container.clientWidth, container.clientHeight);
-    if (isFiltered) drawPoints(selectedLayer, selected, selectedColor, 0.78, 2.6);
+    if (isFiltered) drawPoints(selectedLayer, selected, selectedColor, 0.88, 2.6);
   }
 
   function resize() {

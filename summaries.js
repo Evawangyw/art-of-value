@@ -4,17 +4,20 @@ export function deriveCohorts(records, state) {
   const selected = [];
   const periodReference = [];
   const periodSelected = [];
+  const composition = [];
 
   for (const record of records) {
     if ((!includeRepeats && record.duplicateOf != null)
-      || (artistCode !== null && record.artistCode !== artistCode)
-      || (techniqueCode !== null && record.techniqueCode !== techniqueCode)) continue;
+      || (artistCode !== null && record.artistCode !== artistCode)) continue;
 
     const matchesFeatures = !featureBounds
       || (record.colorfulness >= featureBounds.colorMin
         && record.colorfulness <= featureBounds.colorMax
         && record.svdEntropy >= featureBounds.entropyMin
         && record.svdEntropy <= featureBounds.entropyMax);
+
+    if (matchesFeatures) composition.push(record);
+    if (techniqueCode !== null && record.techniqueCode !== techniqueCode) continue;
 
     // A period selection highlights a period in the trend without removing other periods.
     periodReference.push(record);
@@ -25,7 +28,7 @@ export function deriveCohorts(records, state) {
     if (matchesFeatures) selected.push(record);
   }
 
-  return { reference, selected, periodReference, periodSelected };
+  return { reference, selected, periodReference, periodSelected, composition };
 }
 
 export function summarizeContributors(records) {
@@ -69,6 +72,7 @@ export function summarizeCohort(records) {
     artists.add(record.artistCode);
     const entry = techniques.get(record.techniqueCode) ?? {
       label: record.technique,
+      code: record.techniqueCode,
       count: 0,
     };
     entry.count += 1;

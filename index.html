@@ -3,27 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Art of Value | Explore print auctions</title>
+  <title>The Art of Value | Explore Print Auctions</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./vendor/d3.v7.9.0.min.js" defer></script>
   <script type="module" src="./main.js"></script>
+  <script type="module" src="./story.js"></script>
 </head>
 <body>
-  <main class="catalogue">
-    <header class="catalogue-header">
-      <div>
-        <p class="catalogue-name">The Art of Value</p>
-        <h1>What do visually similar prints sell for?</h1>
-        <p>Explore how recorded print-auction prices vary across image-feature profiles.</p>
-      </div>
-    </header>
+  <main>
+    <div class="story">
+      <header class="story-hero" id="top">
+        <a class="skip-story" href="#image-features">Skip to the Interactive Charts</a>
+        <h1>The Art <em>of Value</em></h1>
+      </header>
+
+      <section class="story-scene story-scene--wave" aria-labelledby="wave-title">
+        <div class="story-spread">
+          <div class="story-copy">
+            <h2 id="wave-title">What Do Visually Similar Prints Sell for?</h2>
+            <p>Start with what you can see. Colorfulness measures the strength and variety of color, while SVD entropy summarizes image structure.</p>
+          </div>
+          <figure class="story-art">
+            <img src="./images/the-great-wave.jpg" width="1280" height="903"
+              alt="A curling blue wave towers over three boats, with Mount Fuji in the distance.">
+            <figcaption><a href="https://commons.wikimedia.org/wiki/File:Great_Wave_off_Kanagawa.jpg"><cite>The Great Wave off Kanagawa</cite></a> · Katsushika Hokusai, c. 1826–33 · Color woodcut</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="story-scene story-scene--poster" aria-labelledby="interlude-title">
+        <div class="story-spread">
+          <figure class="story-art">
+            <img src="./images/jane-avril.jpg" width="784" height="1096" decoding="async"
+              alt="A lithographic poster shows Jane Avril kicking her leg above a bold black foreground.">
+            <figcaption><a href="https://commons.wikimedia.org/wiki/File:Lautrec_jane_avril_at_the_jardin_de_paris_(poster)_1893.jpg"><cite>Jane Avril at the Jardin de Paris</cite></a> · Henri de Toulouse-Lautrec, 1893 · Color lithograph</figcaption>
+          </figure>
+          <div class="story-copy">
+            <h2 id="interlude-title">From Print to Price</h2>
+            <p>One region of the feature map contains 485 auction records. The median sale price is €95, and the middle 80% span €27.20 to €400.</p>
+            <p>Brush the map to see how the price range changes with the prints you select.</p>
+            <a class="story-link" href="#image-features">Explore the Prints <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="catalogue">
+    <nav class="exhibit-nav" aria-label="Jump to a view">
+      <a href="#image-features">Image Features</a>
+      <a href="#composition">Periods and Techniques</a>
+      <a href="#prices">Price Ranges</a>
+      <a href="#contributors">Contributors</a>
+      <a href="#price-trend">Price by Decade</a>
+    </nav>
 
     <p id="load-status" role="status">Loading the auction records…</p>
 
     <div class="views-grid" id="dashboard" hidden>
-      <section class="view view--features" aria-labelledby="feature-title">
+      <section class="view view--features" id="image-features" aria-labelledby="feature-title">
         <div class="view-heading">
-          <h2 id="feature-title">Select image features</h2>
+          <h2 id="feature-title">Select Image Features</h2>
           <p>Which records match the characteristics I want to explore?</p>
         </div>
 
@@ -67,7 +106,7 @@
 
       <aside class="view cohort-panel" aria-labelledby="cohort-title">
         <div class="cohort-heading">
-          <h2 id="cohort-title">Cohort summary</h2>
+          <h2 id="cohort-title">Cohort Summary</h2>
           <p id="cohort-context"></p>
           <p id="cohort-contributors" hidden></p>
         </div>
@@ -88,7 +127,7 @@
         <p class="cohort-note" id="price-note">Recorded prices in EUR · 10th to 90th percentile</p>
 
         <div class="cohort-techniques" id="cohort-techniques">
-          <h3 id="techniques-title">Most common techniques</h3>
+          <h3 id="techniques-title">Most Common Techniques</h3>
           <ul id="technique-list" aria-labelledby="techniques-title"></ul>
         </div>
 
@@ -101,9 +140,40 @@
         <button id="reset-dashboard" type="button" disabled>Reset all</button>
       </div>
 
+      <div class="comparison-grid">
+        <section class="view analysis-card" id="composition" aria-labelledby="composition-title">
+          <div class="view-heading">
+            <h2 id="composition-title">Inspect Periods and Techniques</h2>
+            <p>Tile area shows record count. Choose a tile to focus the price comparison.</p>
+          </div>
+          <div class="controls">
+            <label for="period-filter">Creation decade</label>
+            <select id="period-filter"><option value="">All decades</option></select>
+          </div>
+          <p class="chart-note" id="composition-detail" aria-live="polite"></p>
+          <div class="treemap" aria-label="Record counts by creation decade and technique"></div>
+          <p class="chart-note">The map keeps other decades and techniques in view when you filter. Unknown dates have their own group.</p>
+        </section>
+
+        <section class="view analysis-card" id="prices" aria-labelledby="prices-title">
+          <div class="view-heading">
+            <h2 id="prices-title">Assess Price Ranges</h2>
+            <p>Compare historical sale prices by printmaking technique.</p>
+          </div>
+          <ul class="plot-legend" aria-label="Price chart legend">
+            <li><span class="sample sample--outline"></span>Reference</li>
+            <li><span class="sample sample--fill"></span>Selected profile</li>
+          </ul>
+          <p class="plot-empty" hidden>No matching sale prices. Widen the feature region or clear a filter.</p>
+          <div class="chart plot"><svg role="img" aria-label="Reference and selected box plots by technique on a logarithmic price axis"></svg></div>
+          <p class="chart-note">Counts show selected / reference. Reference includes eligible records before brushing. Boxes show the middle 50%, lines show the median and whiskers extend to the most extreme prices within 1.5 times the interquartile range. Dots mark outliers.</p>
+          <details class="chart-details"><summary>View price statistics and counts</summary><div class="table-wrap"></div></details>
+        </section>
+      </div>
+
       <section class="view view--contributors" id="contributors" aria-labelledby="contributors-title">
         <div class="view-heading">
-          <h2 id="contributors-title">Discover contributors</h2>
+          <h2 id="contributors-title">Discover Contributors</h2>
           <p>Who made these prints, and which techniques did they use?</p>
         </div>
 
@@ -134,16 +204,36 @@
             <ul class="network-nodes network-techniques" aria-label="Printmaking techniques"></ul>
           </div>
           <figcaption class="view-caption" id="contributor-caption">
-            <p>Circle area and link width show record counts. Pale marks show records eligible before brushing. Highlighted marks and node labels show the current cohort. Select a node to filter both views and keep the feature region.</p>
+            <p>Circle area and link width show record counts. Pale marks show records eligible before brushing. Highlighted marks and node labels show the current cohort. Select a node to filter the dashboard and keep the feature region.</p>
           </figcaption>
         </figure>
+      </section>
+
+      <section class="view analysis-card" id="price-trend" aria-labelledby="trend-title">
+        <div class="view-heading">
+          <h2 id="trend-title">Compare Prices by Creation Decade</h2>
+          <p>See how median recorded sale prices differ across decades of print creation.</p>
+        </div>
+        <ul class="plot-legend" aria-label="Trend chart legend">
+          <li><span class="sample sample--dash"></span>Reference</li>
+          <li><span class="sample sample--solid"></span>Selected profile</li>
+        </ul>
+        <p class="plot-empty" hidden>No selected decade has enough priced records to draw a median.</p>
+        <div class="chart plot"><svg role="img" aria-label="Median sale prices by creation decade for the selected profile and reference records"></svg></div>
+        <div class="trend-readout">
+          <div class="controls"><label for="trend-decade">Inspect decade</label><select id="trend-decade"></select></div>
+          <p class="chart-note" id="trend-detail" aria-live="polite"></p>
+        </div>
+        <p class="chart-note" id="trend-coverage"></p>
       </section>
 
     </div>
 
     <footer class="catalogue-footer">
       <a href="https://repod.icm.edu.pl/dataset.xhtml?persistentId=doi:10.18150/AEQF8C">Data source · Art auction result of prints</a>
+      <a href="#top">Back to Top ↑</a>
     </footer>
+    </div>
   </main>
 </body>
 </html>

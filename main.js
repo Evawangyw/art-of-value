@@ -1,5 +1,8 @@
 import { createFeatureMap } from "./featureMap.js";
-import { createContributorNetwork } from "./network.js";
+import { createContributorNetwork, byLabel } from "./network.js";
+import { createTreemap } from "./treemap.js";
+import { createPrices } from "./prices.js";
+import { createPriceTrend } from "./priceTrend.js";
 import { createDashboardState } from "./state.js";
 import { deriveCohorts, summarizeCohort, summarizeContributors } from "./summaries.js";
 
@@ -19,7 +22,7 @@ function formatRegion(bounds) {
   return `Colorfulness ${featureNumber.format(bounds.colorMin)}–${featureNumber.format(bounds.colorMax)} · SVD entropy ${featureNumber.format(bounds.entropyMin)}–${featureNumber.format(bounds.entropyMax)}`;
 }
 
-function renderSummary(summary, region, referenceCount) {
+function renderSummary(summary, region, referenceCount, colors) {
   const { count, artistCount, techniqueCount, median, p10, p90, techniques } = summary;
   const medianLabel = median === null ? "—" : euros.format(median);
   const rangeLabel = p10 === null ? "—" : `${euros.format(p10)}–${euros.format(p90)}`;
@@ -33,7 +36,7 @@ function renderSummary(summary, region, referenceCount) {
   byId("cohort-techniques").hidden = count === 0;
   byId("price-note").hidden = median === null;
 
-  const items = techniques.slice(0, 3).map(({ label, count: techniqueCount }) => {
+  const items = techniques.slice(0, 3).map(({ label, code, count: techniqueCount }) => {
     const item = document.createElement("li");
     const name = document.createElement("span");
     const total = document.createElement("span");
@@ -42,6 +45,7 @@ function renderSummary(summary, region, referenceCount) {
     name.textContent = label;
     total.textContent = number.format(techniqueCount);
     bar.className = "technique-bar";
+    bar.style.setProperty("--technique-color", colors.get(code));
     bar.setAttribute("aria-hidden", "true");
     // Use a common scale so bar lengths indicate shares of the cohort.
     bar.style.setProperty("--share", `${100 * techniqueCount / count}%`);
@@ -69,7 +73,14 @@ function mountDashboard(records) {
   const featureMap = createFeatureMap(byId("feature-map"), records,
     featureBounds => store.set({ featureBounds }));
   const contributorTotals = summarizeContributors(records);
-  const renderContributorNetwork = createContributorNetwork(byId("contributors"), contributorTotals, store.set);
+  const techniques = Array.from(contributorTotals.techniques.values()).sort(byLabel);
+  const colors = new Map(techniques.map(({ code }, index) => [code, window.d3.schemeTableau10[index]]));
+  const periods = Array.from(new Set(records.map(record => record.creationDecade ?? "unknown")))
+    .sort((a, b) => Number(a === "unknown") - Number(b === "unknown") || a - b);
+  const renderContributorNetwork = createContributorNetwork(byId("contributors"), contributorTotals, store.set, colors);
+  const renderTreemap = createTreemap(byId("composition"), periods, colors, store.set);
+  const renderPrices = createPrices(byId("prices"), records, techniques, colors);
+  const renderPriceTrend = createPriceTrend(byId("price-trend"), periods, store.set);
   const { color, entropy } = featureMap.limits;
   const fullRange = {
     colorMin: color[0], colorMax: color[1], entropyMin: entropy[0], entropyMax: entropy[1],
@@ -113,6 +124,7 @@ function mountDashboard(records) {
     const contributors = [
       contributorTotals.artists.get(artistCode)?.label,
       contributorTotals.techniques.get(techniqueCode)?.label,
+      period === "unknown" ? "Unknown creation decade" : period === null ? null : `${period}s`,
     ].filter(Boolean);
     const contributorLabel = byId("cohort-contributors");
     contributorLabel.textContent = contributors.join(" · ");
@@ -132,13 +144,15 @@ function mountDashboard(records) {
     byId("context-legend").hidden = !hasContext;
     byId("context-label").textContent = isFiltered ? "Eligible records before brushing" : "All records";
     byId("selected-legend").hidden = !isFiltered;
-    const announcement = renderSummary(summarizeCohort(cohorts.selected), region, cohorts.reference.length);
+    const announcement = renderSummary(summarizeCohort(cohorts.selected), region, cohorts.reference.length, colors);
     clearTimeout(announcementTimer);
     announcementTimer = setTimeout(() => {
       byId("cohort-announcement").textContent = announcement;
     }, 220);
 
-    // Render linked views here from the same state and cohort snapshot.
+    renderTreemap(state, cohorts);
+    renderPrices(cohorts);
+    renderPriceTrend(state, cohorts);
   }
 
   store.subscribe(() => {
@@ -160,6 +174,8 @@ async function start() {
     if (!Array.isArray(records) || records.length === 0) throw new Error("The records file is empty.");
     mountDashboard(records);
     status.hidden = true;
+    const anchor = document.getElementById(window.location.hash.slice(1));
+    if (anchor && byId("dashboard").contains(anchor)) anchor.scrollIntoView();
   } catch (error) {
     byId("dashboard").hidden = true;
     status.textContent = window.location.protocol === "file:"
