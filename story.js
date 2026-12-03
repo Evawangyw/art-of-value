@@ -13,12 +13,13 @@ if ("IntersectionObserver" in window && motion.matches) {
 export function mountGuide(store, exampleRegion) {
   const guide = document.querySelector(".guided-features");
   const steps = Array.from(guide.querySelectorAll("[data-guide]"));
-  let manual = Boolean(location.hash && location.hash !== "#top" && location.hash !== "#wave-scene");
+  const guidedLayout = matchMedia("(min-width: 60.01rem) and (min-height: 741px)");
+  let manual = !["", "#top", "#wave-scene", "#guided-features"].includes(location.hash);
   let frame;
 
   function render() {
     frame = undefined;
-    if (manual || !matchMedia("(min-width: 60.01rem) and (min-height: 741px)").matches) return;
+    if (manual || !guidedLayout.matches) return;
     const middle = innerHeight * 0.5;
     const active = steps.reduce((best, step) =>
       Math.abs(step.getBoundingClientRect().top + step.offsetHeight / 2 - middle)
@@ -39,10 +40,17 @@ export function mountGuide(store, exampleRegion) {
     if (event.target.closest(".guided-chart, button, select, input")) manual = true;
   }, { capture: true });
   document.querySelector("#dashboard").addEventListener("keydown", () => { manual = true; }, { capture: true });
-  document.querySelector("#selection-strip").addEventListener("pointerdown", () => { manual = true; });
+  for (const target of ["#selection-strip", ".exhibit-nav"]) {
+    document.querySelector(target).addEventListener("click", () => { manual = true; }, { capture: true });
+  }
   document.querySelector("#replay-guide").addEventListener("click", () => {
     manual = false;
     store.reset();
+    if (!guidedLayout.matches) {
+      store.set({ featureBounds: exampleRegion });
+      document.querySelector("#image-features").scrollIntoView();
+      return;
+    }
     steps[0].scrollIntoView({ behavior: motion.matches ? "smooth" : "auto", block: "center" });
     schedule();
   });

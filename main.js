@@ -156,7 +156,7 @@ function mountDashboard(records) {
     }, 220);
 
     byId("selection-strip").hidden = false;
-    byId("selection-count").textContent = `${number.format(cohorts.selected.length)} records`;
+    byId("selection-count").textContent = `${number.format(cohorts.selected.length)} ${cohorts.selected.length === 1 ? "record" : "records"}`;
     const chips = [
       ["featureBounds", featureBounds ? region : null],
       ["artistCode", contributorTotals.artists.get(artistCode)?.label],

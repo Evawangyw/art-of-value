@@ -1097,8 +1097,9 @@ a {
 .guide-steps article.is-current { opacity: 1; }
 .guide-steps h2 { font-size: clamp(1.8rem,3vw,3rem); }
 .guided-chart { position: sticky; top: calc(var(--nav-height, 3.5rem) + var(--selection-height, 3rem) + 1rem); align-self: start; }
-.guided-chart .cohort-panel { margin-top: 1rem; }
-.guided-chart .feature-chart { height: 36svh; min-height: 17rem; }
+.guided-chart .cohort-panel { margin-top: .6rem; }
+.guided-chart:has(details[open]) { position: static; }
+.guided-chart .feature-chart { height: clamp(15rem, calc(100svh - var(--nav-height, 3.5rem) - var(--selection-height, 3rem) - 22rem), 36svh); }
 .guided-chart .cohort-heading, .guided-chart .cohort-techniques, .guided-chart .cohort-note { display: none; }
 .guided-chart .cohort-panel { padding: .7rem 1rem; }
 .guided-chart .cohort-counts { padding: .4rem 0; }
@@ -1130,7 +1131,9 @@ a {
   .ranking-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .4rem; }
   .ranking-name { grid-column: 1 / -1; }
   .ranking-rail { grid-column: 1 / -1; }
-  .selection-strip { position: static; }
+  .exhibit-nav { flex-wrap: nowrap; }
+  #selection-chips { flex: 1; flex-wrap: nowrap; min-width: 0; overflow-x: auto; }
+  #selection-chips button { flex: none; max-width: 16rem; }
 }
 @media(prefers-reduced-motion: no-preference) {
   .ranking-selected, .ranking-reference { transition: width .35s ease; }

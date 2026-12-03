@@ -43,7 +43,7 @@
             <h2 id="interlude-title">From Print to Price</h2>
             <p>One region of the feature map contains 485 auction records. The median sale price is €95, and the middle 80% span €27.20 to €400.</p>
             <p>Brush the map to see how the price range changes with the prints you select.</p>
-            <a class="story-link" href="#image-features">Explore the Prints <span aria-hidden="true">↓</span></a>
+            <a class="story-link" href="#guided-features">Explore the Prints <span aria-hidden="true">↓</span></a>
           </div>
         </div>
       </section>
@@ -76,7 +76,7 @@
     <p id="load-status" role="status">Loading the auction records…</p>
 
     <div class="views-grid" id="dashboard" hidden>
-      <section class="guided-features" aria-label="Explore image features">
+      <section id="guided-features" class="guided-features" aria-label="Explore image features">
         <div class="guide-steps">
           <article data-guide="all"><h2>Every Dot Is a Sale</h2><p>Begin with 22,110 auction records. Position describes each print’s image features.</p></article>
           <article data-guide="example"><h2>Choose a Visual Profile</h2><p>The example region spans colorfulness 100–125 and SVD entropy 6–6.5. It selects 485 records from 129 artists.</p></article>
@@ -171,7 +171,7 @@
         <section class="view analysis-card" id="composition" aria-labelledby="composition-title">
           <div class="view-heading">
             <h2 id="composition-title">Inspect Periods and Techniques</h2>
-            <p>Tile area shows record count. Choose a tile to focus the price comparison.</p>
+            <p>Start by seeing where your selected prints come from. Larger tiles contain more records. Choose a tile to focus the price comparisons on its decade and technique.</p>
           </div>
           <div class="controls">
             <label for="period-filter">Creation decade</label>
@@ -185,7 +185,7 @@
         <section class="view analysis-card" id="prices" aria-labelledby="prices-title">
           <div class="view-heading">
             <h2 id="prices-title">Assess Price Ranges</h2>
-            <p>Compare historical sale prices by printmaking technique.</p>
+            <p>Prints with similar image features can sell for very different prices. Compare each technique’s price spread with and without the feature selection.</p>
           </div>
           <ul class="plot-legend" aria-label="Price chart legend">
             <li><span class="sample sample--outline"></span>Reference</li>
@@ -201,7 +201,7 @@
       <section class="view view--contributors" id="contributors" aria-labelledby="contributors-title">
         <div class="view-heading">
           <h2 id="contributors-title">Discover Contributors</h2>
-          <p>Who made these prints, and which techniques did they use?</p>
+          <p>Trace your selection from techniques back to the artists who used them. Select an artist to carry that focus into the price comparisons.</p>
         </div>
 
         <div class="controls contributor-controls">
@@ -238,7 +238,7 @@
 
       <section class="view analysis-card ranking-view" id="artist-prices" aria-labelledby="artist-prices-title">
         <div class="view-heading"><h2 id="artist-prices-title">Compare Prices by Artist</h2>
-          <p>Select a artist to follow its records throughout the dashboard.</p></div>
+          <p>Follow the same visual profile across artists. Select a row to see where that artist’s records appear in the other charts.</p></div>
         <p class="ranking-note chart-note"></p>
         <p class="chart-note">Bars use a shared linear scale within this view. Filled bars show selected medians and outlined bars show reference medians. Values and priced counts read selected / reference. Peer groups remain visible.</p>
         <p class="ranking-empty" hidden>No eligible prices match the other filters.</p>
@@ -247,7 +247,7 @@
 
       <section class="view analysis-card ranking-view" id="technique-prices" aria-labelledby="technique-prices-title">
         <div class="view-heading"><h2 id="technique-prices-title">Compare Prices by Technique</h2>
-          <p>Select a technique to follow its records throughout the dashboard.</p></div>
+          <p>Now compare typical prices by printmaking technique. Select a row, then use Price Ranges to inspect the spread behind its median.</p></div>
         <p class="ranking-note chart-note"></p>
         <p class="chart-note">Bars use a shared linear scale within this view. Filled bars show selected medians and outlined bars show reference medians. Values and priced counts read selected / reference. Peer groups remain visible.</p>
         <p class="ranking-empty" hidden>No eligible prices match the other filters.</p>
@@ -257,7 +257,7 @@
       <section class="view analysis-card" id="price-trend" aria-labelledby="trend-title">
         <div class="view-heading">
           <h2 id="trend-title">Compare Prices by Creation Decade</h2>
-          <p>See how median recorded sale prices differ across decades of print creation.</p>
+          <p>Finally, see how the median sale price varies by the decade the print was made. Select a decade to bring that period into the other comparisons.</p>
         </div>
         <ul class="plot-legend" aria-label="Trend chart legend">
           <li><span class="sample sample--dash"></span>Reference</li>
