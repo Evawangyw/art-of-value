@@ -420,12 +420,13 @@ a {
 
 .feature-chart .axis text {
   fill: var(--muted-ink);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 .feature-chart .axis-label {
   text-anchor: middle;
   font-weight: 600;
+  font-size: 1rem;
 }
 
 .feature-chart.is-filtered .feature-points--context {
@@ -446,6 +447,7 @@ a {
 
 .feature-caption p {
   margin: 0;
+  font-size: 1rem;
 }
 
 .feature-legend {
@@ -456,7 +458,7 @@ a {
   margin: 0.45rem 0 0;
   list-style: none;
   color: var(--muted-ink);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .feature-legend li {
@@ -1118,6 +1120,7 @@ a {
 .ranking-count { color: var(--muted-ink); font-size: .75rem; }
 .exhibit-nav { flex-wrap: wrap; }
 .exhibit-nav a[aria-current="location"] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+#feature-title { font-size: clamp(2rem, 4vw, 2.8rem); }
 .views-grid :is(section, aside)[id] { scroll-margin-top: calc(var(--nav-height, 3.5rem) + var(--selection-height, 3rem) + 1rem); }
 
 @media(max-width: 60rem), (max-height: 740px) {
