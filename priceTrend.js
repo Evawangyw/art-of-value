@@ -48,7 +48,7 @@ export function createPriceTrend(container, periods, setFilters) {
 
   const draw = responsivePlot(plot, (width, state, dated) => {
     if (!decades.length) return;
-    const height = width < 500 ? 265 : 320;
+    const height = Math.min(width < 500 ? 265 : 320, Math.max(230, Math.round(window.innerHeight * 0.38)));
     const left = 57, right = width - 24, top = 14, bottom = height - 51;
     const x = d3.scalePoint().domain(decades).range([left, right]).padding(0.35);
     const max = d3.max(dated, d => Math.max(d.reference?.median ?? 0, d.selected?.median ?? 0));

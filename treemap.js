@@ -15,7 +15,7 @@ export function createTreemap(container, periods, colors, setFilters) {
   }
 
   const draw = responsivePlot(plot, (width, groups, state) => {
-    const height = width < 500 ? 340 : 448;
+    const height = Math.min(width < 500 ? 340 : 448, Math.max(260, Math.round(window.innerHeight * 0.48)));
     plot.style.height = `${height}px`;
     const root = d3.hierarchy({ children: groups }).sum(d => d.total ?? 0)
       .sort((a, b) => b.value - a.value);

@@ -25,7 +25,7 @@ export function createPrices(container, records, techniques, colors) {
   const tbody = table.append("tbody");
   const domain = d3.extent(records, d => d.priceEur > 0 ? d.priceEur : undefined);
   const draw = responsivePlot(plot, (width, rows) => {
-    const rowHeight = 51;
+    const rowHeight = Math.min(51, Math.max(34, Math.round(window.innerHeight * 0.047)));
     const bottom = rows.length * rowHeight;
     const height = bottom + 55;
     const x = d3.scaleLog().domain(domain).nice().range([12, width - 26]);
@@ -48,7 +48,7 @@ export function createPrices(container, records, techniques, colors) {
       .attr("class", "plot-count").text(d => `${count.format(d.selected?.n ?? 0)} / ${count.format(d.reference?.n ?? 0)}`);
 
     groups.each(function (row) {
-      for (const [key, y] of [["reference", 27], ["selected", 41]]) {
+      for (const [key, y] of [["reference", rowHeight * 0.53], ["selected", rowHeight * 0.8]]) {
         const stats = row[key];
         if (!stats) continue;
         const { q1, q3, median, lower, upper, outliers } = stats;

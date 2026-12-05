@@ -388,7 +388,7 @@ a {
 
 .feature-chart {
   position: relative;
-  block-size: clamp(21rem, 37vw, 29rem);
+  block-size: clamp(18rem, 42svh, 29rem);
   min-inline-size: 0;
   border: 1px solid #c8cbbd;
   border-radius: 0.4rem;
@@ -713,7 +713,7 @@ a {
 
 .contributor-figure {
   --network-columns: minmax(0, 1fr) minmax(3rem, 1.35fr) minmax(0, 1fr);
-  --network-row-height: 2rem;
+  --network-row-height: clamp(1.5rem, 3svh, 2rem);
   margin: 0.75rem 0 0;
   padding: clamp(0.55rem, 2.2vw, 1.4rem);
   border: 1px solid var(--rule);
@@ -1077,7 +1077,13 @@ a {
   text-decoration: none;
   font-size: 2rem;
 }
-.feature-primer { padding: clamp(2rem, 7vw, 7rem); background: #ece4d5; }
+.feature-primer {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: clamp(2rem, 7vw, 7rem);
+  background: #ece4d5;
+}
 .feature-primer > p { max-width: 55ch; }
 .primer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
 .primer-grid figure { margin: 0; }
@@ -1101,7 +1107,7 @@ a {
 .guided-chart { position: sticky; top: calc(var(--nav-height, 3.5rem) + var(--selection-height, 3rem) + 1rem); align-self: start; }
 .guided-chart .cohort-panel { margin-top: .6rem; }
 .guided-chart:has(details[open]) { position: static; }
-.guided-chart .feature-chart { height: clamp(15rem, calc(100svh - var(--nav-height, 3.5rem) - var(--selection-height, 3rem) - 22rem), 36svh); }
+.guided-chart .feature-chart { height: clamp(12rem, calc(100svh - var(--nav-height, 3.5rem) - var(--selection-height, 3rem) - 29rem), 29svh); }
 .guided-chart .cohort-heading, .guided-chart .cohort-techniques, .guided-chart .cohort-note { display: none; }
 .guided-chart .cohort-panel { padding: .7rem 1rem; }
 .guided-chart .cohort-counts { padding: .4rem 0; }
@@ -1141,4 +1147,17 @@ a {
 @media(prefers-reduced-motion: no-preference) {
   .ranking-selected, .ranking-reference { transition: width .35s ease; }
   .guide-steps article { transition: opacity .3s ease; }
+}
+
+@media (min-width: 60.01rem) and (max-height: 850px) {
+  #composition, #prices, .ranking-view, #contributors, #price-trend {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+  .view--contributors { padding-block-start: 1rem; }
+  .contributor-figure { --network-row-height: clamp(1.1rem, 2.35svh, 1.75rem); }
+  .network-node { padding-block: 0; font-size: 0.78rem; }
+  .ranking-list { gap: 0.15rem; margin-block-start: 0.7rem; }
+  .ranking-row { gap: 0.4rem 0.7rem; padding: 0.35rem 0.5rem; }
+  .ranking-reference, .ranking-selected { height: 5px; }
 }
