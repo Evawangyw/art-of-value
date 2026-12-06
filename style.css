@@ -1149,15 +1149,54 @@ a {
   .guide-steps article { transition: opacity .3s ease; }
 }
 
-@media (min-width: 60.01rem) and (max-height: 850px) {
+/* Keep the chart and its reading guide together below the two sticky bars. */
+@media (min-width: 60.01rem) {
   #composition, #prices, .ranking-view, #contributors, #price-trend {
+    display: grid;
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.45fr);
+    grid-template-rows: repeat(6, max-content) 1fr;
+    align-content: start;
+    column-gap: clamp(1rem, 2vw, 2rem);
     min-height: 0;
-    padding-block: 1rem;
+    padding-block: clamp(.85rem, 2vh, 1.5rem);
   }
-  .view--contributors { padding-block-start: 1rem; }
-  .contributor-figure { --network-row-height: clamp(1.1rem, 2.35svh, 1.75rem); }
-  .network-node { padding-block: 0; font-size: 0.78rem; }
-  .ranking-list { gap: 0.15rem; margin-block-start: 0.7rem; }
-  .ranking-row { gap: 0.4rem 0.7rem; padding: 0.35rem 0.5rem; }
-  .ranking-reference, .ranking-selected { height: 5px; }
+
+  :is(#composition, #prices, .ranking-view, #contributors, #price-trend) > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  :is(#composition, #prices, .ranking-view, #contributors, #price-trend)
+  > :is(.treemap, .plot, .ranking-list, .contributor-figure) {
+    grid-area: 1 / 2 / 8 / 3;
+    align-self: start;
+    margin-block-start: 0;
+  }
+
+  #prices .chart-details[open] { grid-column: 1 / -1; grid-row: 8; }
+  .contributor-figure { --network-row-height: clamp(1.2rem, 2.8svh, 2rem); padding: .75rem; }
+  .network-node { padding-block: 0; }
+  .ranking-list { gap: .15rem; }
+  .ranking-row {
+    grid-template-columns: minmax(7rem, 1fr) minmax(3rem, 1.3fr) auto auto;
+    padding: clamp(.15rem, .55svh, .45rem) .35rem;
+    column-gap: .65rem;
+  }
+  .guided-chart .feature-actions { margin-block: .45rem; }
+  .guided-chart .cohort-panel { display: grid; grid-template-columns: 1fr 1.35fr; gap: .75rem; align-items: center; }
+  .guided-chart .cohort-counts { border: 0; }
+  .guided-chart .cohort-prices { margin: 0; }
+  .guided-chart .cohort-prices dd, .guided-chart .cohort-prices > div:first-child dd {
+    font-size: clamp(1.1rem, 1.7vw, 1.75rem);
+  }
+  .guided-chart .empty-message { grid-column: 1 / -1; }
+}
+
+@media (min-width: 60.01rem) and (max-height: 800px) {
+  .exhibit-nav { padding-block: .2rem; }
+  .exhibit-nav a { padding-block: .35rem; }
+  .selection-strip { padding-block: .4rem; }
+  .guided-chart .feature-options { margin-block-start: .4rem; }
+  .guided-chart .feature-options summary { padding-block: .4rem; }
+  .guided-chart .feature-caption p { font-size: .9rem; }
 }
