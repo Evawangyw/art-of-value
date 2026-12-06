@@ -1200,3 +1200,16 @@ a {
   .guided-chart .feature-options summary { padding-block: .4rem; }
   .guided-chart .feature-caption p { font-size: .9rem; }
 }
+
+/* Each comparison is a full scroll chapter below the persistent controls. */
+#composition, #prices {
+  min-height: calc(100vh - var(--nav-height, 3.5rem) - var(--selection-height, 3rem) - 1rem);
+  min-height: calc(100dvh - var(--nav-height, 3.5rem) - var(--selection-height, 3rem) - 1rem);
+}
+
+@media (min-width: 60.01rem) {
+  #composition, #prices {
+    grid-template-rows: repeat(7, max-content);
+    align-content: center;
+  }
+}
