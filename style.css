@@ -675,6 +675,12 @@ a {
   font-size: 0.82rem;
 }
 
+.catalogue-footnote {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--muted-ink);
+}
+
 /* Artist–technique network */
 .view--contributors {
   grid-column: 1 / -1;
